@@ -1,4 +1,4 @@
-package com.semorka.lyryx.core.sound
+package com.semorka.lyryx.core.player
 
 import android.content.Intent
 import androidx.media3.exoplayer.ExoPlayer
@@ -22,18 +22,22 @@ class PlaybackService: MediaSessionService() {
         val player = mediaSession?.player
         if (player != null) {
             player.pause()
-            player.release()
+            player.stop()
+            player.clearMediaItems()
         }
+
+        stopForeground(STOP_FOREGROUND_REMOVE)
+
         stopSelf()
+
         super.onTaskRemoved(rootIntent)
     }
 
     override fun onDestroy() {
         mediaSession?.run {
-            player.release()
             release()
-            mediaSession = null
         }
+        mediaSession = null
         super.onDestroy()
     }
 }

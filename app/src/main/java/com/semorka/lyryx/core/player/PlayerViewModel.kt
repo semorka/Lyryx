@@ -1,4 +1,4 @@
-package com.semorka.lyryx.core.sound
+package com.semorka.lyryx.core.player
 
 import android.net.Uri
 import androidx.lifecycle.ViewModel
@@ -38,6 +38,9 @@ class PlayerViewModel @Inject constructor(
         }
     }
 
+    private val _isReady = MutableStateFlow(false)
+    val isReady = _isReady.asStateFlow()
+
     init {
         controllerFuture.addListener({
             try {
@@ -45,11 +48,9 @@ class PlayerViewModel @Inject constructor(
                 playerInstance = player
                 _isPlaying.value = player.isPlaying
                 player.addListener(listener)
-
                 startPositionTracker()
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
+                _isReady.value = true
+            } catch (e: Exception) { e.printStackTrace() }
         }, MoreExecutors.directExecutor())
     }
 

@@ -15,7 +15,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -26,12 +25,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.semorka.lyryx.R
-import com.semorka.lyryx.core.music.MusicViewModel
+import com.semorka.lyryx.core.audio.TrackSessionViewModel
 import com.semorka.lyryx.core.ui.features.loadtrack.TextCarousel
 
 @Composable
 fun LoadTrackScreen(
-    viewModel: MusicViewModel = hiltViewModel(),
+    musicVm: TrackSessionViewModel = hiltViewModel(),
     onFileSelected: () -> Unit
 ){
     var isLoading by remember { mutableStateOf(false) }
@@ -40,7 +39,7 @@ fun LoadTrackScreen(
         contract = ActivityResultContracts.GetContent(),
         onResult = { uri ->
             if (uri != null) {
-                viewModel.currentAudioUri = uri
+                musicVm.onFileSelected(uri)
                 onFileSelected()
             }
             else {

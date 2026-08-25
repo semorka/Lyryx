@@ -2,4 +2,12 @@
 <resources>
 
     <style name="Theme.Lyryx" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <style name="Theme.Lyryx.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/black</item>
+
+        <item name="windowSplashScreenAnimatedIcon">@drawable/cover</item>
+
+        <item name="postSplashScreenTheme">@style/Theme.Lyryx</item>
+    </style>
 </resources>

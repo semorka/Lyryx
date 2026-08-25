@@ -76,8 +76,11 @@ android {
 dependencies {
     // Dagger Hilt
     implementation("com.google.dagger:hilt-android:2.60.1")
+    implementation(libs.androidx.ui.graphics)
     ksp("com.google.dagger:hilt-android-compiler:2.60.1")
     implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
+
+    implementation("androidx.core:core-splashscreen:1.2.0")
 
     implementation(libs.androidx.compose.ui.unit)
     implementation(libs.androidx.media3.session)

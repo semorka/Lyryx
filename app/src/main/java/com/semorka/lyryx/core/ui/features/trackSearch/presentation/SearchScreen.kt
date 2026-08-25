@@ -1,4 +1,4 @@
-package com.semorka.lyryx.core.ui.features.search.presentation
+package com.semorka.lyryx.core.ui.features.trackSearch.presentation
 
 import android.content.Context
 import android.net.Uri
@@ -29,37 +29,39 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.unit.dp
-import com.semorka.lyryx.core.music.MusicViewModel
 import androidx.compose.ui.res.stringResource
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.semorka.lyryx.R
 import com.semorka.lyryx.core.data.Track
-import com.semorka.lyryx.core.net.deezer.DeezerViewModel
-import com.semorka.lyryx.core.net.lrclib.LRCLibViewModel
-import com.semorka.lyryx.core.net.word_lyrics.WordLyricsViewModel
+import com.semorka.lyryx.core.audio.TrackSessionViewModel
+import com.semorka.lyryx.core.ui.features.trackSearch.TrackSearchViewModel
+import com.semorka.lyryx.core.ui.features.lyricsSearch.LyricsSearchViewModel
+import com.semorka.lyryx.core.ui.features.trackSearch.WordLyricsViewModel
 import org.jaudiotagger.audio.AudioFileIO
 import org.jaudiotagger.tag.FieldKey
 import java.io.File
 
 @Composable
 fun SearchScreen(
-    musicVm: MusicViewModel,
-    lyricsVm: LRCLibViewModel,
     wordsVm: WordLyricsViewModel,
-    onTrackSelected: () -> Unit
+    onTrackSelected: () -> Unit,
+    musicVm: TrackSessionViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
     var songNameSearch by remember { mutableStateOf("") }
     var artistNameSearch by remember { mutableStateOf("") }
 
-    val deezerVm: DeezerViewModel = viewModel()
+    val deezerVm: TrackSearchViewModel = viewModel()
     val tracks by deezerVm.trackState.collectAsStateWithLifecycle()
     val isLoading by deezerVm.isLoading.collectAsStateWithLifecycle()
 
-    LaunchedEffect(musicVm.currentAudioUri) {
-        musicVm.currentAudioUri?.let { uri ->
+    val session by musicVm.currentSession.collectAsStateWithLifecycle()
+
+    LaunchedEffect(session?.audioUri) {
+        session?.audioUri?.let { uri ->
             val file = getFileFromUri(context, uri)
             val info = getTrackInfo(file)
             songNameSearch = info.title
@@ -113,13 +115,12 @@ fun SearchScreen(
         LazyColumn {
             items(tracks) { track ->
                 Row(modifier = Modifier.clickable(onClick = {
-                    musicVm.track = Track(
+                    musicVm.onTrackSelected(Track(
                         artistName = track.artist.name,
                         title = track.title,
                         cover = track.album.cover_medium,
                         plainLyrics = ""
-                    )
-                    lyricsVm.findLyricsSmart(track.artist.name, track.title, track.duration)
+                    ))
                     wordsVm.fetchLyrics(
                         track = track.title,
                         artist = track.artist.name,

@@ -10,18 +10,24 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.semorka.lyryx.R
-import com.semorka.lyryx.core.music.MusicViewModel
-import com.semorka.lyryx.core.net.lrclib.LRCLibViewModel
-import com.semorka.lyryx.core.net.word_lyrics.WordLyricsViewModel
+import com.semorka.lyryx.core.audio.TrackSessionViewModel
+import com.semorka.lyryx.core.ui.features.lyricsSearch.LyricsSearchViewModel
+import com.semorka.lyryx.core.ui.features.trackSearch.WordLyricsViewModel
 
 @Composable
-fun LyricsSearchScreen(lyricsVm: LRCLibViewModel, musicVm: MusicViewModel, wordLyricsViewModel: WordLyricsViewModel, onLyricsSelected: () -> Unit){
+fun LyricsSearchScreen(
+    lyricsVm: LyricsSearchViewModel,
+    musicVm: TrackSessionViewModel = hiltViewModel(),
+    wordLyricsViewModel: WordLyricsViewModel,
+    onLyricsSelected: () -> Unit
+){
     val tracks by lyricsVm.lyricsState.collectAsStateWithLifecycle()
     val isLoading by lyricsVm.isLoading.collectAsStateWithLifecycle()
+    val session by musicVm.currentSession.collectAsStateWithLifecycle()
     val isLoading2 by wordLyricsViewModel.isLoading.collectAsStateWithLifecycle()
-    val segments by wordLyricsViewModel.lyricsSegments.collectAsStateWithLifecycle()
 
     val isWordSynced by wordLyricsViewModel.isWordSynced.collectAsStateWithLifecycle()
 
@@ -33,7 +39,7 @@ fun LyricsSearchScreen(lyricsVm: LRCLibViewModel, musicVm: MusicViewModel, wordL
     else if(isWordSynced) {
         onLyricsSelected()
 
-        // TODO
+        // TODO add lrclib lyrics search
 //        LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)){
 //            items(tracks.sortedByDescending { it.hasSynced }) { track ->
 //                Card(Modifier.fillMaxWidth().heightIn(min = 80.dp, max = 200.dp)) {

@@ -5,7 +5,7 @@ import android.content.Context
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.ListenableFuture
-import com.semorka.lyryx.core.sound.PlaybackService
+import com.semorka.lyryx.core.player.PlaybackService
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

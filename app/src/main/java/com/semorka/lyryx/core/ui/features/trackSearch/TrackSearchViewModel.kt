@@ -1,7 +1,9 @@
-package com.semorka.lyryx.core.net.deezer
+package com.semorka.lyryx.core.ui.features.trackSearch
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.semorka.lyryx.core.net.deezer.DeezerResponse
+import com.semorka.lyryx.core.net.deezer.DeezerTrack
 import com.semorka.lyryx.core.net.networkClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
@@ -11,8 +13,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-
-class DeezerViewModel: ViewModel(){
+class TrackSearchViewModel: ViewModel(){
     private val _trackState = MutableStateFlow<List<DeezerTrack>>(emptyList())
     val trackState = _trackState.asStateFlow()
 

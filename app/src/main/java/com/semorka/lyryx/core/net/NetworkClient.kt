@@ -13,11 +13,6 @@ private object HttpClientProvider {
             install(ContentNegotiation) {
                 json(Json { ignoreUnknownKeys = true})
             }
-            install(HttpTimeout) {
-                requestTimeoutMillis = 15000
-                connectTimeoutMillis = 15000
-                socketTimeoutMillis = 15000
-            }
         }
     }
 }

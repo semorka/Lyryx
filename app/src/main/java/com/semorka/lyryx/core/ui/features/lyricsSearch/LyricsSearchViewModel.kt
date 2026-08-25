@@ -1,4 +1,4 @@
-package com.semorka.lyryx.core.net.lrclib
+package com.semorka.lyryx.core.ui.features.lyricsSearch
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -41,7 +41,7 @@ data class LRCLibTrack(
 }
 
 @HiltViewModel
-class LRCLibViewModel @Inject constructor():  ViewModel() {
+class LyricsSearchViewModel @Inject constructor():  ViewModel() {
     private val _lyricsState = MutableStateFlow<List<LRCLibTrack>>(emptyList())
     val lyricsState = _lyricsState.asStateFlow()
 

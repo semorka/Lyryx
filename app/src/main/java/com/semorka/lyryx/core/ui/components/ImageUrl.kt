@@ -9,7 +9,7 @@ import com.semorka.lyryx.R
 
 @Composable
 fun ImageUrl(
-    imageUrl: String?,
+    imageUrl: Any?,
     modifier: Modifier = Modifier,
     onSuccess: () -> Unit = {}
 ) {
