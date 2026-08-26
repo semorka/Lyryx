@@ -5,12 +5,11 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
-import com.semorka.lyryx.core.ui.features.loadtrack.presentation.LoadTrackScreen
-import com.semorka.lyryx.core.ui.features.lyrics.presentation.LyricsScreen
-import com.semorka.lyryx.core.ui.features.lyricsSearch.presentation.LyricsSearchScreen
-import com.semorka.lyryx.core.ui.features.trackSearch.presentation.SearchScreen
-import com.semorka.lyryx.core.ui.features.lyricsSearch.LyricsSearchViewModel
-import com.semorka.lyryx.core.ui.features.trackSearch.WordLyricsViewModel
+import com.semorka.lyryx.features.loadtrack.presentation.LoadTrackScreen
+import com.semorka.lyryx.features.lyrics.presentation.LyricsScreen
+import com.semorka.lyryx.features.lyricsSearch.presentation.LyricsSearchScreen
+import com.semorka.lyryx.features.trackSearch.presentation.SearchScreen
+import com.semorka.lyryx.features.trackSearch.presentation.WordLyricsViewModel
 import androidx.hilt.navigation.compose.hiltViewModel
 
 @Composable fun AppNavigation(
@@ -19,7 +18,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
     val backStack by navViewModel.backStack.collectAsStateWithLifecycle()
 
     val wordsVm: WordLyricsViewModel = hiltViewModel()
-    val lyricsVm: LyricsSearchViewModel = hiltViewModel()
 
     NavDisplay(
         backStack = backStack,
@@ -37,8 +35,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
                 }
                 Destination.SearchFlow.LyricsSearch -> NavEntry(key) {
                     LyricsSearchScreen(
-                        lyricsVm = lyricsVm,
-                        wordLyricsViewModel = wordsVm,
+                        wordsVm = wordsVm,
                         onLyricsSelected = { navViewModel.finishSearchAndOpenPlayer() }
                     )
                 }

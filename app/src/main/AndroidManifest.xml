@@ -34,7 +34,7 @@
         </activity>
 
         <service
-            android:name=".core.player.PlaybackService"
+            android:name=".player.PlaybackService"
             android:foregroundServiceType="mediaPlayback"
             android:exported="true">
             <intent-filter>

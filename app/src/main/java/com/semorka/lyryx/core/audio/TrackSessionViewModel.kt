@@ -1,29 +1,26 @@
 package com.semorka.lyryx.core.audio
 
-import android.net.Uri
 import androidx.lifecycle.ViewModel
-import com.semorka.lyryx.core.data.Track
-import com.semorka.lyryx.core.net.word_lyrics.LyricSegment
 import dagger.hilt.android.lifecycle.HiltViewModel
-import jakarta.inject.Inject
 import kotlinx.coroutines.flow.StateFlow
+import javax.inject.Inject
 
 @HiltViewModel
 class TrackSessionViewModel @Inject constructor(
-    private val repository: AudioPlayerRepository
+    private val sessionManager: TrackSessionManager
 ) : ViewModel() {
 
-    val currentSession: StateFlow<ActiveTrackSession?> = repository.currentSession
+    val currentSession: StateFlow<ActiveTrackSession?> = sessionManager.currentSession
 
-    fun onFileSelected(uri: Uri) {
-        repository.startNewSession(uri)
+    fun onFileSelected(uri: android.net.Uri) {
+        sessionManager.startNewSession(uri)
     }
 
-    fun onTrackSelected(track: Track) {
-        repository.updateTrackMetadata(track)
+    fun onTrackSelected(track: com.semorka.lyryx.core.domain.model.Track) {
+        sessionManager.updateTrackMetadata(track)
     }
 
-    fun onSegmentsSelected(segments: List<LyricSegment>) {
-        repository.updateSegments(segments)
+    fun updateSegments(segments: List<com.semorka.lyryx.core.net.word_lyrics.LyricSegment>) {
+        sessionManager.updateSegments(segments)
     }
 }
