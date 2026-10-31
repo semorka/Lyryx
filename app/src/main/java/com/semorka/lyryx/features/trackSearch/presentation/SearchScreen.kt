@@ -1,15 +1,10 @@
 package com.semorka.lyryx.features.trackSearch.presentation
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -24,22 +19,23 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import coil.compose.AsyncImage
 import com.semorka.lyryx.R
 import com.semorka.lyryx.core.audio.TrackSessionViewModel
 import com.semorka.lyryx.core.domain.model.Track
+import com.semorka.lyryx.features.lyricsSearch.presentation.LyricsSearchViewModel
 import com.semorka.lyryx.features.trackSearch.data.AudioMetadataExtractor
+import com.semorka.lyryx.features.trackSearch.presentation.component.SearchResults
 
 @Composable
 fun SearchScreen(
     onTrackSelected: () -> Unit,
     wordsVm: WordLyricsViewModel,
+    lyricsVm: LyricsSearchViewModel = hiltViewModel(),
     deezerVm: TrackSearchViewModel = viewModel(),
     musicVm: TrackSessionViewModel = hiltViewModel()
 ) {
@@ -95,47 +91,21 @@ fun SearchScreen(
             }
         }
 
-        if (!isLoading) {
-            if (tracks.isNotEmpty()) {
-                Text(pluralStringResource(R.plurals.songs_found, tracks.size, tracks.size))
-            } else {
-                Text(stringResource(R.string.search_nothing))
-            }
-        } else {
-            Text(stringResource(R.string.song_searching))
-        }
-
-        LazyColumn {
-            items(tracks) { track ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable {
-                            musicVm.onTrackSelected(
-                                Track(
-                                    artistName = track.artist.name,
-                                    title = track.title,
-                                    cover = track.album.cover_medium ?: track.album.cover,
-                                    plainLyrics = ""
-                                )
-                            )
-                            wordsVm.fetchLyrics(
-                                track = track.title,
-                                artist = track.artist.name,
-                                durationSec = track.duration.toLong(),
-                                deezerId = track.id.toString()
-                            )
-                            onTrackSelected()
-                        }
-                ) {
-                    AsyncImage(
-                        model = track.album.cover_medium ?: track.album.cover,
-                        contentDescription = "Album cover",
-                        modifier = Modifier.size(64.dp)
+        SearchResults(
+            tracks = tracks,
+            isLoading = isLoading,
+            onTrackClick = { clickedTrack ->
+                musicVm.onTrackSelected(
+                    Track(
+                        artistName = clickedTrack.artist.name,
+                        title = clickedTrack.title,
+                        cover = clickedTrack.album.cover_medium ?: clickedTrack.album.cover,
+                        plainLyrics = ""
                     )
-                    Text(track.title)
-                }
+                )
+                lyricsVm.findLyricsByName(artistName = clickedTrack.artist.name, trackName = clickedTrack.title)
+                onTrackSelected()
             }
-        }
+        )
     }
 }

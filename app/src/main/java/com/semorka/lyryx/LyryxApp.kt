@@ -14,9 +14,12 @@ import com.semorka.lyryx.core.navigation.AppNavigation
 @OptIn(UnstableApi::class)
 @Composable
 fun LyryxApp(){
-    Scaffold{ paddingValues ->
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        containerColor = MaterialTheme.colorScheme.background
+    ) { paddingValues ->
         Surface(
-            modifier = Modifier.fillMaxSize().padding(paddingValues),
+            modifier = Modifier.padding(paddingValues),
             color = MaterialTheme.colorScheme.background
         ) {
             AppNavigation()

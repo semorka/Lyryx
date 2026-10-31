@@ -137,85 +137,26 @@ fun CenteredLyricWordView(
                     label = "scale_animation"
                 )
 
-                GlitchWord(
-                    word = wordSegment.word,
-                    isVisible = isVisible,
-                    scale = scale,
-                    fontSize = baseFontSize,
-                    textColor = if (isVisible) Color.Black else Color.Transparent,
-                    shadowColor = if (isVisible) Color.Black.copy(alpha = 0.2f) else Color.Transparent
+                Text(
+                    text = wordSegment.word,
+                    style = TextStyle(
+                        fontFamily = helveticaFontFamily,
+                        fontSize = baseFontSize,
+                        fontWeight = FontWeight.Medium,
+                        color = if (isVisible) Color.Black else Color.Transparent,
+                        shadow = Shadow(
+                            color = if (isVisible) Color.Black.copy(alpha = 0.2f) else Color.Transparent,
+                            offset = Offset.Zero,
+                            blurRadius = 4f
+                        )
+                    ),
+                    modifier = Modifier.graphicsLayer {
+                        scaleX = scale
+                        scaleY = scale
+                    }
                 )
             }
         }
-    }
-}
-@Composable
-private fun GlitchWord(
-    word: String,
-    isVisible: Boolean,
-    scale: Float,
-    fontSize: TextUnit,
-    textColor: Color,
-    shadowColor: Color
-) {
-    val glitch = remember { Animatable(0f) }
-
-    LaunchedEffect(isVisible) {
-        if (isVisible) {
-            glitch.snapTo(1f)
-            glitch.animateTo(
-                targetValue = 0f,
-                animationSpec = tween(durationMillis = 350, easing = FastOutSlowInEasing)
-            )
-        }
-    }
-
-    val offsetPx = glitch.value * 6f
-    val fringeAlpha = glitch.value * 0.7f
-
-    Box(
-        modifier = Modifier.graphicsLayer {
-            scaleX = scale
-            scaleY = scale
-        }
-    ) {
-        if (fringeAlpha > 0f) {
-            Text(
-                text = word,
-                modifier = Modifier.graphicsLayer { translationX = -offsetPx },
-                style = TextStyle(
-                    fontFamily = helveticaFontFamily,
-                    fontSize = fontSize,
-                    fontWeight = FontWeight.Medium,
-                    color = Color.Red.copy(alpha = fringeAlpha)
-                )
-            )
-            Text(
-                text = word,
-                modifier = Modifier.graphicsLayer { translationX = offsetPx },
-                style = TextStyle(
-                    fontFamily = helveticaFontFamily,
-                    fontSize = fontSize,
-                    fontWeight = FontWeight.Medium,
-                    color = Color.Cyan.copy(alpha = fringeAlpha)
-                )
-            )
-        }
-
-        Text(
-            text = word,
-            style = TextStyle(
-                fontFamily = helveticaFontFamily,
-                fontSize = fontSize,
-                fontWeight = FontWeight.Medium,
-                color = textColor,
-                shadow = Shadow(
-                    color = shadowColor,
-                    offset = Offset.Zero,
-                    blurRadius = 4f
-                )
-            )
-        )
     }
 }
 

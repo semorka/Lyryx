@@ -59,37 +59,33 @@ fun LyricsScreen(
 
     val isPlaying by playerVm.isPlaying.collectAsState()
 
-    var smoothTime by remember { mutableLongStateOf(playerVm.currentPosition) }
+    var currentTime by remember { mutableLongStateOf(playerVm.currentPosition) }
 
     LaunchedEffect(isPlaying) {
+        if (!isPlaying) return@LaunchedEffect
+
         while (isActive) {
-            smoothTime = playerVm.currentPosition
-            if (isPlaying) {
-                delay(16.milliseconds)
-            } else {
-                delay(100.milliseconds)
-            }
+            currentTime = playerVm.currentPosition
+            delay(16.milliseconds)
         }
     }
 
-    val currentSegment: LyricSegment? by remember(smoothTime, session?.lyricsSegments) {
+    val currentSegment: LyricSegment? by remember(currentTime, session?.lyricsSegments) {
         derivedStateOf {
             session?.lyricsSegments
-                ?.takeWhile { it.lineTimeMillis <= smoothTime }
+                ?.takeWhile { it.lineTimeMillis <= currentTime }
                 ?.lastOrNull()
         }
     }
 
     LyricsScreenContent(
         isPlaying = isPlaying,
-        formattedTime = String.format(Locale.ROOT, "%02d:%02d", smoothTime / 60_000, (smoothTime % 60_000) / 1_000),
-        onPlayPause = {
-            playerVm.togglePlay()
-        },
+        formattedTime = String.format(Locale.ROOT, "%02d:%02d", currentTime / 60_000, (currentTime % 60_000) / 1_000),
+        onPlayPause = { playerVm.togglePlay() },
         trackName = session!!.track!!.title,
         artistName = session!!.track!!.artistName,
         currentSegment = currentSegment,
-        currentTime = smoothTime,
+        currentTime = currentTime,
         cover = session!!.track!!.cover
     )
 }

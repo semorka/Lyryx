@@ -1,5 +1,6 @@
 package com.semorka.lyryx.features.loadtrack.presentation
 
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
@@ -30,21 +31,14 @@ import com.semorka.lyryx.features.loadtrack.presentation.component.TextCarousel
 
 @Composable
 fun LoadTrackScreen(
-    musicVm: TrackSessionViewModel = hiltViewModel(),
-    onFileSelected: () -> Unit
+    onFileSelected: (Uri) -> Unit
 ){
     var isLoading by remember { mutableStateOf(false) }
 
     val audioPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent(),
         onResult = { uri ->
-            if (uri != null) {
-                musicVm.onFileSelected(uri)
-                onFileSelected()
-            }
-            else {
-                isLoading = false
-            }
+            if (uri != null) onFileSelected(uri) else isLoading = false
         }
     )
 

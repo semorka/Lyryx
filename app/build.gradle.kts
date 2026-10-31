@@ -122,6 +122,8 @@ dependencies {
     // Supabase
     implementation(platform("io.github.jan-tennert.supabase:bom:3.0.0"))
     implementation("io.github.jan-tennert.supabase:functions-kt")
+    implementation("io.github.jan-tennert.supabase:storage-kt")
+    implementation("io.github.jan-tennert.supabase:auth-kt")
 
     // UI Helpers & Third-party
     implementation("com.github.skydoves:cloudy:0.2.1")

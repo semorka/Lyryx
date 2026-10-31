@@ -39,7 +39,7 @@ fun LyricsScreenContent(
     cover: String?
 ) {
 
-    AlbumCoverBackground(cover)
+    AlbumCoverBackground(cover = cover)
 
     Box(Modifier.fillMaxSize().padding(16.dp)) {
         Row(

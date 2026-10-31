@@ -10,7 +10,10 @@ private object HttpClientProvider {
     val instance: HttpClient by lazy {
         HttpClient(OkHttp) {
             install(ContentNegotiation) {
-                json(Json { ignoreUnknownKeys = true})
+                json(Json {
+                    ignoreUnknownKeys = true
+                    coerceInputValues = true
+                })
             }
         }
     }

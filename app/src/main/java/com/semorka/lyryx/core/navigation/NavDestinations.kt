@@ -15,5 +15,7 @@ sealed interface Destination {
         data object TrackSearch : SearchFlow
         @Serializable
         data object LyricsSearch : SearchFlow
+        @Serializable
+        data object Waiting : SearchFlow
     }
 }

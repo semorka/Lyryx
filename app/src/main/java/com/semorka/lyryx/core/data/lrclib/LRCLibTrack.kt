@@ -4,9 +4,12 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class LRCLibTrack(
-    val trackName: String,
-    val artistName: String,
-    val duration: Double,
+    val id: Long? = null,
+    val trackName: String = "",
+    val artistName: String = "",
+    val albumName: String? = null,
+    val duration: Double = 0.0,
+    val instrumental: Boolean? = null,
     val plainLyrics: String? = null,
     val syncedLyrics: String? = null,
 ) {
