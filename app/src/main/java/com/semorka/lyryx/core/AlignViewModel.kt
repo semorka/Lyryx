@@ -50,10 +50,12 @@ class AlignViewModel : ViewModel() {
         context: Context,
         segments: List<LyricSegment>,
         onSuccess: (AlignResponse) -> Unit,
+        separateVocals: Boolean = true,
         includeParenthesized: Boolean = true
     ) {
         viewModelScope.launch {
             _isLoading.value = true
+            _alignStatus.value = ALignStatus.Uploading
             _error.value = null
             var uploadedPath: String? = null
 
@@ -73,7 +75,7 @@ class AlignViewModel : ViewModel() {
                         put("action", "create")
                         put("path", path)
                         put("language", "en")
-                        put("separate_vocals", true)
+                        put("separate_vocals", separateVocals)
                         put("include_parenthesized", includeParenthesized)
                         putJsonArray("segments") {
                             segments.filter { it.text.isNotBlank() }.forEach { line ->
