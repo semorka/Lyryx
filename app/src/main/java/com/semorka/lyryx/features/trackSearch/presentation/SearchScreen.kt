@@ -64,6 +64,12 @@ fun SearchScreen(
         Modifier.padding(16.dp).fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
+        Text(
+            text = stringResource(R.string.search_tracks_deezer),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary
+        )
+
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             OutlinedTextField(
                 value = songNameSearch,

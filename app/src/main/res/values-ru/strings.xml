@@ -17,5 +17,6 @@
     <string name="song_searching">Ищем песни</string>
     <string name="search_nothing">Ничего не найдено</string>
     <string name="file_name">Название файла</string>
+    <string name="search_tracks_deezer">Поиск треков (Deezer)</string>
     <string name="lyrics_plain_warning">По-словно недоступно. Эта песня не имеет таймингов по словам. Режим по строкам в разработке</string>
 </resources>

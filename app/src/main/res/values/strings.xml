@@ -22,5 +22,6 @@
     <string name="song_searching">Searching songs</string>
     <string name="search_nothing">Nothing found</string>
     <string name="file_name">File name</string>
+    <string name="search_tracks_deezer">Search tracks (Deezer)</string>
     <string name="lyrics_plain_warning">Word-by-Word Unavailable. This song lacks word timing. By-line mode is under development</string>
 </resources>
