@@ -28,7 +28,7 @@ import kotlin.time.Duration.Companion.milliseconds
 @Composable
 internal fun TextCarousel(
     modifier: Modifier = Modifier,
-    texts: List<String> = listOf("DEEZER", "SUPABASE") // LRCLIB in future
+    texts: List<String> = listOf("DEEZER", "SUPABASE", "LRCLIB")
 ) {
     var currentIndex by remember { mutableIntStateOf(0) }
 

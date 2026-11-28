@@ -5,16 +5,18 @@ import kotlin.math.abs
 
 object LyricsParser {
     private val lrcPattern = Pattern.compile("^\\[(\\d{2}):(\\d{2})\\.(\\d{2,3})]\\s*(.*)$")
+    private val wordTagRegex = Regex("<\\d{2}:\\d{2}\\.\\d{2,3}>")
 
     fun stripTimecodes(syncedLyrics: String): String {
         return syncedLyrics.lines().map { line ->
             val trimmed = line.trim()
             val matcher = lrcPattern.matcher(trimmed)
-            if (matcher.matches()) {
+            val rawText = if (matcher.matches()) {
                 matcher.group(4)?.trim() ?: ""
             } else {
                 trimmed
             }
+            rawText.replace(wordTagRegex, " ").replace(Regex("\\s+"), " ").trim()
         }.filter { it.isNotEmpty() }.joinToString("\n")
     }
 
@@ -40,8 +42,9 @@ object LyricsParser {
                 val milliseconds = factionGroup.toLong() * msMultiplier
 
                 val totalTimeMillis = (minutes * 60 + seconds) * 1000 + milliseconds
+                val cleanText = textContent.replace(wordTagRegex, " ").replace(Regex("\\s+"), " ").trim()
 
-                val formattedText = splitLyricIntoLines(textContent, maxCharsPerLine)
+                val formattedText = splitLyricIntoLines(cleanText, maxCharsPerLine)
                 result.add(LineLyricsSegment(timeMillis = totalTimeMillis, text = formattedText))
             } else {
                 val formattedText = splitLyricIntoLines(trimmedLine, maxCharsPerLine)

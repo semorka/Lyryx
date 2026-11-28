@@ -4,7 +4,11 @@ import androidx.compose.runtime.Composable
 
 @Composable
 fun WaitingScreen(
-    onWaitingComplete: () -> Unit
+    onWaitingComplete: () -> Unit,
+    onBack: () -> Unit = {}
 ) {
-    WaitingContent(onWaitingComplete = onWaitingComplete)
+    WaitingContent(
+        onWaitingComplete = onWaitingComplete,
+        onBack = onBack
+    )
 }

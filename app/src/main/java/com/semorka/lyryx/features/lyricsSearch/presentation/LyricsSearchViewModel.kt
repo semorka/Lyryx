@@ -1,26 +1,27 @@
 package com.semorka.lyryx.features.lyricsSearch.presentation
 
+import android.content.Context
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.semorka.lyryx.core.net.networkClient
+import com.semorka.lyryx.R
 import com.semorka.lyryx.core.data.lrclib.LRCLibTrack
+import com.semorka.lyryx.core.data.lrclib.LrcLibRepository
 import com.semorka.lyryx.core.data.lrclib.LyricsParser
 import dagger.hilt.android.lifecycle.HiltViewModel
-import io.ktor.client.call.body
-import io.ktor.client.request.get
-import io.ktor.client.request.parameter
-import io.ktor.client.statement.bodyAsText
-import io.ktor.http.isSuccess
-import jakarta.inject.Inject
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlin.math.abs
+import javax.inject.Inject
+import kotlin.coroutines.cancellation.CancellationException
 
 @HiltViewModel
-class LyricsSearchViewModel @Inject constructor(): ViewModel() {
+class LyricsSearchViewModel @Inject constructor(
+    @ApplicationContext private val context: Context,
+    private val lrcLibRepository: LrcLibRepository
+) : ViewModel() {
     private var searchJob: Job? = null
 
     private val _lyricsState = MutableStateFlow<List<LRCLibTrack>>(emptyList())
@@ -37,118 +38,64 @@ class LyricsSearchViewModel @Inject constructor(): ViewModel() {
         searchJob = viewModelScope.launch {
             _isLoading.value = true
             _error.value = null
-            Log.d("LYRYXLOGGING", "[LRCLIB] findLyrics started with query: '$query'")
+            Log.d(TAG, "findLyrics started with query: '$query'")
             try {
-                val response = networkClient.get("https://lrclib.net/api/search") {
-                    parameter("q", query)
-                }
-
-                Log.d("LYRYXLOGGING", "[LRCLIB] findLyrics HTTP response status: ${response.status}")
-
-                if (response.status.isSuccess()) {
-                    val rawTracks = response.body<List<LRCLibTrack>>()
-                    Log.d("LYRYXLOGGING", "[LRCLIB] findLyrics received ${rawTracks.size} raw tracks")
-
-                    val processed = rawTracks
-                        .map { track -> processTrackLyrics(track) }
-                        .filter { it.hasPlain }
-
-                    if (processed.isNotEmpty()) {
-                        _lyricsState.value = processed
-                        _error.value = null
-                    } else {
-                        _lyricsState.value = emptyList()
-                        _error.value = "Тексты не найдены в LRCLIB"
-                    }
+                val processed = searchTracks(query = query)
+                if (processed.isNotEmpty()) {
+                    _lyricsState.value = processed
+                    _error.value = null
                 } else {
-                    val errorBody = runCatching { response.bodyAsText() }.getOrDefault("")
-                    Log.e("LYRYXLOGGING", "[LRCLIB] findLyrics failed: ${response.status}, body: $errorBody")
                     _lyricsState.value = emptyList()
-                    _error.value = "Ошибка сервера LRCLIB (${response.status.value})"
+                    _error.value = context.getString(R.string.lyrics_error_not_found_lrclib)
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                Log.e("LYRYXLOGGING", "[LRCLIB] findLyrics exception for query '$query'", e)
+                Log.e(TAG, "findLyrics exception for query '$query'", e)
                 _lyricsState.value = emptyList()
-                _error.value = "Не удалось подключиться к LRCLIB: ${e.localizedMessage ?: "Ошибка сети"}"
+                _error.value = context.getString(
+                    R.string.lyrics_error_load_lrclib,
+                    e.localizedMessage ?: context.getString(R.string.error_network)
+                )
             } finally {
                 _isLoading.value = false
             }
         }
     }
 
-    fun findLyricsByName(artistName: String, trackName: String) {
+    fun findLyricsByName(artistName: String, trackName: String, durationSec: Long? = null) {
         searchJob?.cancel()
         searchJob = viewModelScope.launch {
             _isLoading.value = true
             _error.value = null
             _lyricsState.value = emptyList()
-            Log.d("LYRYXLOGGING", "[LRCLIB] findLyricsByName started: artist='$artistName', track='$trackName'")
-
-            val tracksResult = mutableListOf<LRCLibTrack>()
-
-            // 1. Try exact GET
+            Log.d(
+                TAG,
+                "findLyricsByName started: artist='$artistName', track='$trackName', duration=$durationSec"
+            )
             try {
-                val getResponse = networkClient.get("https://lrclib.net/api/get") {
-                    parameter("artist_name", artistName)
-                    parameter("track_name", trackName)
-                }
-                Log.d("LYRYXLOGGING", "[LRCLIB] findLyricsByName GET status: ${getResponse.status}")
-
-                if (getResponse.status.isSuccess()) {
-                    val rawTrack = getResponse.body<LRCLibTrack>()
-                    val processed = processTrackLyrics(rawTrack)
-                    if (processed.hasPlain) {
-                        tracksResult.add(processed)
-                    }
-                }
-            } catch (e: Exception) {
-                Log.w("LYRYXLOGGING", "[LRCLIB] findLyricsByName GET failed: ${e.message}")
-            }
-
-            // 2. Search for all available matching tracks
-            try {
-                val cleanTrackName = trackName.replace(Regex("\\(.*?\\)|\\[.*?]"), "").trim()
-                val query = "$artistName $cleanTrackName"
-                Log.d("LYRYXLOGGING", "[LRCLIB] findLyricsByName SEARCH query: '$query'")
-
-                val searchResponse = networkClient.get("https://lrclib.net/api/search") {
-                    parameter("q", query)
-                }
-                Log.d("LYRYXLOGGING", "[LRCLIB] findLyricsByName SEARCH status: ${searchResponse.status}")
-
-                if (searchResponse.status.isSuccess()) {
-                    val searchTracks = searchResponse.body<List<LRCLibTrack>>()
-                    val processedSearch = searchTracks
-                        .map { processTrackLyrics(it) }
-                        .filter { it.hasPlain }
-
-                    processedSearch.forEach { item ->
-                        val isDuplicate = tracksResult.any { existing ->
-                            (existing.id != null && item.id != null && existing.id == item.id) ||
-                                    (existing.plainLyrics != null && item.plainLyrics != null && existing.plainLyrics == item.plainLyrics)
-                        }
-                        if (!isDuplicate) {
-                            tracksResult.add(item)
-                        }
-                    }
-                } else {
-                    val errorBody = runCatching { searchResponse.bodyAsText() }.getOrDefault("")
-                    Log.e("LYRYXLOGGING", "[LRCLIB] findLyricsByName SEARCH failed: ${searchResponse.status}, body: $errorBody")
-                    _error.value = "Ошибка сервера LRCLIB (${searchResponse.status.value})"
-                }
-            } catch (e: Exception) {
-                Log.e("LYRYXLOGGING", "[LRCLIB] findLyricsByName SEARCH exception: ${e.message}", e)
-                _error.value = "Не удалось подключиться к LRCLIB: ${e.localizedMessage ?: "Ошибка сети"}"
-            } finally {
-                if (tracksResult.isNotEmpty()) {
-                    _lyricsState.value = tracksResult
+                val processed = searchTracks(
+                    track = trackName,
+                    artist = artistName,
+                    durationSec = durationSec
+                )
+                if (processed.isNotEmpty()) {
+                    _lyricsState.value = processed
                     _error.value = null
                 } else {
                     _lyricsState.value = emptyList()
-                    if (_error.value == null) {
-                        _error.value = "Не удалось найти тексты в LRCLIB"
-                    }
+                    _error.value = context.getString(R.string.lyrics_error_search_lrclib)
                 }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "findLyricsByName exception", e)
+                _lyricsState.value = emptyList()
+                _error.value = context.getString(
+                    R.string.lyrics_error_load_lrclib,
+                    e.localizedMessage ?: context.getString(R.string.error_network)
+                )
+            } finally {
                 _isLoading.value = false
             }
         }
@@ -160,79 +107,53 @@ class LyricsSearchViewModel @Inject constructor(): ViewModel() {
             _isLoading.value = true
             _error.value = null
             _lyricsState.value = emptyList()
-            Log.d("LYRYXLOGGING", "[LRCLIB] findLyricsSmart started: artist='$artist', title='$title', duration=$duration")
-
-            val tracksResult = mutableListOf<LRCLibTrack>()
-
+            Log.d(
+                TAG,
+                "findLyricsSmart started: artist='$artist', title='$title', duration=$duration"
+            )
             try {
-                val response = networkClient.get("https://lrclib.net/api/get") {
-                    parameter("artist_name", artist)
-                    parameter("track_name", title)
-                    if (duration != null) {
-                        parameter("duration", duration)
-                    }
-                }
-                if (response.status.isSuccess()) {
-                    val track = response.body<LRCLibTrack>()
-                    val processed = processTrackLyrics(track)
-                    if (processed.hasPlain) {
-                        tracksResult.add(processed)
-                    }
-                }
-            } catch (e: Exception) {
-                Log.w("LYRYXLOGGING", "[LRCLIB] findLyricsSmart Step 1 exception: ${e.message}")
-            }
-
-            try {
-                val cleanTitle = title.replace(Regex("\\(.*?\\)|\\[.*?]"), "").trim()
-                val query = "$artist $cleanTitle"
-
-                val response = networkClient.get("https://lrclib.net/api/search") {
-                    parameter("q", query)
-                }
-
-                if (response.status.isSuccess()) {
-                    val rawTracks = response.body<List<LRCLibTrack>>()
-                    val processed = rawTracks
-                        .map { track -> processTrackLyrics(track) }
-                        .filter { it.hasPlain }
-
-                    val sorted = if (duration != null) {
-                        processed.sortedBy { abs((it.duration).toInt() - duration) }
-                    } else {
-                        processed
-                    }
-
-                    sorted.forEach { item ->
-                        val isDuplicate = tracksResult.any { existing ->
-                            (existing.id != null && item.id != null && existing.id == item.id) ||
-                                    (existing.plainLyrics != null && item.plainLyrics != null && existing.plainLyrics == item.plainLyrics)
-                        }
-                        if (!isDuplicate) {
-                            tracksResult.add(item)
-                        }
-                    }
-                } else {
-                    val errorBody = runCatching { response.bodyAsText() }.getOrDefault("")
-                    Log.e("LYRYXLOGGING", "[LRCLIB] findLyricsSmart Step 2 failed: ${response.status}, body: $errorBody")
-                    _error.value = "Ошибка сервера LRCLIB (${response.status.value})"
-                }
-            } catch (e: Exception) {
-                Log.e("LYRYXLOGGING", "[LRCLIB] findLyricsSmart Step 2 exception: ${e.message}", e)
-                _error.value = "Не удалось подключиться к LRCLIB: ${e.localizedMessage ?: "Ошибка сети"}"
-            } finally {
-                if (tracksResult.isNotEmpty()) {
-                    _lyricsState.value = tracksResult
+                val processed = searchTracks(
+                    track = title,
+                    artist = artist,
+                    durationSec = duration?.toLong()
+                )
+                if (processed.isNotEmpty()) {
+                    _lyricsState.value = processed
                     _error.value = null
                 } else {
                     _lyricsState.value = emptyList()
-                    if (_error.value == null) {
-                        _error.value = "Не удалось найти тексты в LRCLIB"
-                    }
+                    _error.value = context.getString(R.string.lyrics_error_search_lrclib)
                 }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "findLyricsSmart exception", e)
+                _lyricsState.value = emptyList()
+                _error.value = context.getString(
+                    R.string.lyrics_error_load_lrclib,
+                    e.localizedMessage ?: context.getString(R.string.error_network)
+                )
+            } finally {
                 _isLoading.value = false
             }
         }
+    }
+
+    private suspend fun searchTracks(
+        track: String? = null,
+        artist: String? = null,
+        durationSec: Long? = null,
+        query: String? = null
+    ): List<LRCLibTrack> {
+        return lrcLibRepository.search(
+            track = track,
+            artist = artist,
+            durationSec = durationSec,
+            query = query,
+            limit = SEARCH_LIMIT
+        ).getOrElse { throw it }
+            .map { processTrackLyrics(it) }
+            .filter { it.hasPlain }
     }
 
     private fun processTrackLyrics(track: LRCLibTrack): LRCLibTrack {
@@ -246,5 +167,10 @@ class LyricsSearchViewModel @Inject constructor(): ViewModel() {
         }
 
         return track
+    }
+
+    private companion object {
+        const val TAG = "LYRYXLOGGING"
+        const val SEARCH_LIMIT = 30
     }
 }

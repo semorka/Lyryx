@@ -29,12 +29,22 @@ class PlayerViewModel @Inject constructor(
     private val _position = MutableStateFlow(0L)
     val position = _position.asStateFlow()
 
+    private val _duration = MutableStateFlow(0L)
+    val duration = _duration.asStateFlow()
+
     val currentPosition: Long
         get() = playerInstance?.currentPosition ?: 0L
 
     private val listener = object : Player.Listener {
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             _isPlaying.value = isPlaying
+        }
+
+        override fun onPlaybackStateChanged(playbackState: Int) {
+            val dur = playerInstance?.duration ?: 0L
+            if (dur > 0L) {
+                _duration.value = dur
+            }
         }
     }
 
@@ -59,6 +69,10 @@ class PlayerViewModel @Inject constructor(
             while (true) {
                 playerInstance?.let { player ->
                     _position.value = player.currentPosition
+                    val dur = player.duration
+                    if (dur > 0L) {
+                        _duration.value = dur
+                    }
                 }
                 delay(500.milliseconds)
             }
@@ -68,6 +82,18 @@ class PlayerViewModel @Inject constructor(
     fun togglePlay() {
         val player = playerInstance ?: return
         if (player.isPlaying) player.pause() else player.play()
+    }
+
+    fun seekTo(positionMs: Long) {
+        val player = playerInstance ?: return
+        val target = positionMs.coerceIn(0L, _duration.value.takeIf { it > 0L } ?: Long.MAX_VALUE)
+        player.seekTo(target)
+        _position.value = target
+    }
+
+    fun seekBy(deltaMs: Long) {
+        val player = playerInstance ?: return
+        seekTo(player.currentPosition + deltaMs)
     }
 
     fun setMedia(uri: Uri) {

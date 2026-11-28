@@ -9,14 +9,19 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,11 +32,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.semorka.lyryx.R
 import com.semorka.lyryx.core.ALignStatus
 import com.semorka.lyryx.core.AlignViewModel
 import com.semorka.lyryx.core.audio.TrackSessionViewModel
@@ -43,6 +53,7 @@ import com.semorka.lyryx.features.lyricsSearch.presentation.LyricsSearchViewMode
 @Composable
 fun WaitingContent(
     onWaitingComplete: () -> Unit,
+    onBack: () -> Unit = {},
     musicVm: TrackSessionViewModel = hiltViewModel(),
     alignVm: AlignViewModel = hiltViewModel(),
     lyricsVm: LyricsSearchViewModel = hiltViewModel()
@@ -85,10 +96,14 @@ fun WaitingContent(
         )
     }
 
+    val trackSummary = session?.track?.let { "${it.title} — ${it.artistName}" }
+
     WaitingContentUI(
         alignStatus = alignStatus,
         error = error,
         isStarted = isStarted,
+        trackSummary = trackSummary,
+        onBack = onBack,
         onStartAlignment = { separateVocals, includeParenthesized ->
             startAlignment(separateVocals, includeParenthesized)
         },
@@ -105,35 +120,64 @@ fun WaitingContentUI(
     isStarted: Boolean,
     onStartAlignment: (separateVocals: Boolean, includeParenthesized: Boolean) -> Unit,
     onReset: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    trackSummary: String? = null,
+    onBack: () -> Unit = {}
 ) {
     var separateVocals by remember { mutableStateOf(true) }
     var includeParenthesized by remember { mutableStateOf(true) }
 
-    Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(24.dp)
-        ) {
-            if (!isStarted) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .systemBarsPadding()
+            .padding(horizontal = 20.dp, vertical = 12.dp)
+    ) {
+        if (!isStarted) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(onClick = onBack) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_arrow_back),
+                        contentDescription = stringResource(R.string.action_back),
+                        tint = MaterialTheme.colorScheme.onBackground
+                    )
+                }
+            }
+
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
+                verticalArrangement = Arrangement.Center
+            ) {
                 Text(
-                    text = "Параметры выравнивания",
-                    style = MaterialTheme.typography.titleLarge,
+                    text = stringResource(R.string.align_options_title),
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onBackground
                 )
+                if (!trackSummary.isNullOrBlank()) {
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = trackSummary,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
 
                 Spacer(modifier = Modifier.height(24.dp))
 
-                Card(
+                Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                    )
+                    shape = RoundedCornerShape(20.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
                 ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
+                    Column(modifier = Modifier.padding(18.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -141,13 +185,15 @@ fun WaitingContentUI(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "Разделение вокала",
-                                    style = MaterialTheme.typography.titleMedium
+                                    text = stringResource(R.string.align_separate_vocals),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onBackground
                                 )
-                                Spacer(modifier = Modifier.height(2.dp))
+                                Spacer(modifier = Modifier.height(4.dp))
                                 Text(
-                                    text = "Обработка занимает заметно больше времени, но качество выравнивания будет выше",
-                                    style = MaterialTheme.typography.bodySmall,
+                                    text = stringResource(R.string.align_separate_vocals_desc),
+                                    style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
@@ -159,8 +205,8 @@ fun WaitingContentUI(
                         }
 
                         HorizontalDivider(
-                            modifier = Modifier.padding(vertical = 12.dp),
-                            color = MaterialTheme.colorScheme.outlineVariant
+                            modifier = Modifier.padding(vertical = 16.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
                         )
 
                         Row(
@@ -170,13 +216,15 @@ fun WaitingContentUI(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "Текст в скобках",
-                                    style = MaterialTheme.typography.titleMedium
+                                    text = stringResource(R.string.align_parenthesized),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onBackground
                                 )
-                                Spacer(modifier = Modifier.height(2.dp))
+                                Spacer(modifier = Modifier.height(4.dp))
                                 Text(
-                                    text = "Включает бэк-вокал и фразы в скобках. Точность может снизиться, и некоторые слова могут не обработаться",
-                                    style = MaterialTheme.typography.bodySmall,
+                                    text = stringResource(R.string.align_parenthesized_desc),
+                                    style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
@@ -188,50 +236,85 @@ fun WaitingContentUI(
                         }
                     }
                 }
+            }
 
-                Spacer(modifier = Modifier.height(32.dp))
-
-                Button(
-                    onClick = { onStartAlignment(separateVocals, includeParenthesized) },
-                    modifier = Modifier.fillMaxWidth(0.8f)
+            Button(
+                onClick = { onStartAlignment(separateVocals, includeParenthesized) },
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 12.dp)
+                    .height(56.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.align_start),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+        } else if (error != null) {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(20.dp),
+                    modifier = Modifier.padding(horizontal = 12.dp)
                 ) {
                     Text(
-                        text = "Запустить выравнивание",
-                        style = MaterialTheme.typography.labelLarge
+                        text = error,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.error,
+                        textAlign = TextAlign.Center
+                    )
+                    OutlinedButton(
+                        onClick = onReset,
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.height(48.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.align_change_options),
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                    }
+                }
+            }
+        } else {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(20.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp)
+                ) {
+                    CircularProgressIndicator(modifier = Modifier.size(48.dp))
+
+                    val (statusText, progress) = when (alignStatus) {
+                        ALignStatus.Uploading -> stringResource(R.string.align_status_uploading) to 0.2f
+                        ALignStatus.Queued -> stringResource(R.string.align_status_queued) to 0.4f
+                        ALignStatus.SeparatingVocals -> stringResource(R.string.align_status_separating) to 0.65f
+                        ALignStatus.Aligning -> stringResource(R.string.align_status_aligning) to 0.85f
+                        ALignStatus.Completed -> stringResource(R.string.align_status_completed) to 1.0f
+                    }
+
+                    Text(
+                        text = statusText,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        textAlign = TextAlign.Center
+                    )
+
+                    LinearProgressIndicator(
+                        progress = { progress },
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
-            } else if (error != null) {
-                Text(
-                    text = error,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.error,
-                    textAlign = TextAlign.Center
-                )
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                OutlinedButton(onClick = onReset) {
-                    Text("Изменить параметры и повторить")
-                }
-            } else {
-                CircularProgressIndicator()
-
-                Spacer(modifier = Modifier.height(20.dp))
-
-                val statusText = when (alignStatus) {
-                    ALignStatus.Uploading -> "Загрузка аудио..."
-                    ALignStatus.Queued -> "Запрос в очереди..."
-                    ALignStatus.SeparatingVocals -> "Разделение вокала..."
-                    ALignStatus.Aligning -> "Выравнивание текста..."
-                    ALignStatus.Completed -> "Готово!"
-                }
-
-                Text(
-                    text = statusText,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    textAlign = TextAlign.Center
-                )
             }
         }
     }
@@ -240,11 +323,12 @@ fun WaitingContentUI(
 @Preview(showBackground = true, name = "Параметры выравнивания")
 @Composable
 fun WaitingContentOptionsPreview() {
-    LyryxTheme {
+    LyryxTheme(darkTheme = true) {
         WaitingContentUI(
             alignStatus = ALignStatus.Uploading,
             error = null,
             isStarted = false,
+            trackSummary = "Blinding Lights — The Weeknd",
             onStartAlignment = { _, _ -> },
             onReset = {}
         )
@@ -254,7 +338,7 @@ fun WaitingContentOptionsPreview() {
 @Preview(showBackground = true, name = "Процесс выравнивания")
 @Composable
 fun WaitingContentLoadingPreview() {
-    LyryxTheme {
+    LyryxTheme(darkTheme = true) {
         WaitingContentUI(
             alignStatus = ALignStatus.SeparatingVocals,
             error = null,

@@ -1,11 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-
     <string name="choose_audio">Выбрать аудио файл</string>
+    <string name="load_tagline">Караоке по словам</string>
+    <string name="load_title">Начнём?</string>
+    <string name="load_subtitle">Выберите песню с устройства для поиска текста и синхронизации</string>
+    <string name="load_formats_support">Поддержка MP3, FLAC, WAV, M4A</string>
+
     <string name="name">Название</string>
     <string name="artist">Исполнитель</string>
     <string name="search">Найти</string>
+    <string name="search_track_title">Поиск трека</string>
+    <string name="search_refine_hint">Уточните название трека или имя исполнителя</string>
+    <string name="search_tracks_deezer">Поиск треков (Deezer)</string>
+    <string name="search_nothing">Ничего не найдено</string>
+    <string name="song_searching">Ищем песни</string>
     <string name="song_founded_library">Найдено в библиотеке. Загружаем</string>
+    <string name="file_name">Название файла</string>
+
+    <string-array name="enter_song">
+        <item>Введите название песни</item>
+        <item>Название песни?</item>
+        <item>Помните название?</item>
+        <item>Как называется песня?</item>
+        <item>Как исполнитель назвал эту песню?</item>
+    </string-array>
 
     <plurals name="songs_found">
         <item quantity="one">Найдена %d песня</item>
@@ -13,10 +31,46 @@
         <item quantity="many">Найдено %d песен</item>
         <item quantity="other">Найдено %d песен</item>
     </plurals>
+
+    <string name="lyrics_chooser_title">Выбор текста</string>
+    <string name="lyrics_searching">Ищем тексты…</string>
+    <string name="lyrics_not_found">Тексты не найдены</string>
+    <string name="lyrics_error_generic">Ошибка при получении текстов</string>
+    <string name="lyrics_badge_word_sync">По словам</string>
+    <string name="lyrics_badge_synced">С таймингами</string>
+    <string name="lyrics_badge_plain">Обычный</string>
+    <string name="lyrics_error_not_found_lrclib">Тексты не найдены в LRCLIB</string>
+    <string name="lyrics_error_search_lrclib">Не удалось найти тексты в LRCLIB</string>
+    <string name="lyrics_error_load_lrclib">Не удалось получить тексты из LRCLIB: %1$s</string>
+    <string name="error_network">Ошибка сети</string>
+
     <string name="song_loading_text">Загружаем текст песни</string>
-    <string name="song_searching">Ищем песни</string>
-    <string name="search_nothing">Ничего не найдено</string>
-    <string name="file_name">Название файла</string>
-    <string name="search_tracks_deezer">Поиск треков (Deezer)</string>
+    <string name="stage_searching_words">Поиск синхронизированных слов…</string>
+    <string name="stage_searching_lrclib">Поиск пословного текста в LRCLIB…</string>
+    <string name="stage_searching_lrcmux">Поиск пословного текста в LRCMux…</string>
     <string name="lyrics_plain_warning">По-словно недоступно. Эта песня не имеет таймингов по словам. Режим по строкам в разработке</string>
+
+    <string name="align_options_title">Параметры выравнивания</string>
+    <string name="align_separate_vocals">Разделение вокала</string>
+    <string name="align_separate_vocals_desc">Точнее синхронизация, но дольше обработка</string>
+    <string name="align_parenthesized">Текст в скобках</string>
+    <string name="align_parenthesized_desc">Учитывать бэк-вокал и фразы в скобках</string>
+    <string name="align_start">Запустить выравнивание</string>
+    <string name="align_change_options">Изменить параметры и повторить</string>
+    <string name="align_status_uploading">Загрузка аудио…</string>
+    <string name="align_status_queued">Запрос в очереди…</string>
+    <string name="align_status_separating">Разделение вокала…</string>
+    <string name="align_status_aligning">Выравнивание текста…</string>
+    <string name="align_status_completed">Готово!</string>
+    <string name="align_error_failed">Выравнивание не выполнено</string>
+    <string name="align_error_generic">Не удалось выполнить выравнивание</string>
+    <string name="align_error_read_audio">Не удалось прочитать аудиофайл</string>
+
+    <string name="action_back">Назад</string>
+    <string name="action_clear">Очистить</string>
+    <string name="action_play">Воспроизвести</string>
+    <string name="action_pause">Пауза</string>
+    <string name="seek_back_5">-5с</string>
+    <string name="seek_forward_5">+5с</string>
+    <string name="cd_album_cover">Обложка альбома</string>
 </resources>

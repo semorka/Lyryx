@@ -12,28 +12,26 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.platform.LocalView
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.util.UnstableApi
-import com.semorka.lyryx.player.PlayerViewModel
 import com.semorka.lyryx.core.audio.TrackSessionViewModel
 import com.semorka.lyryx.core.net.word_lyrics.LyricSegment
-import kotlinx.coroutines.delay
+import com.semorka.lyryx.player.PlayerViewModel
 import kotlinx.coroutines.isActive
 import java.util.Locale
-import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(UnstableApi::class)
 @Composable
 fun LyricsScreen(
+    onBack: () -> Unit = {},
     musicVm: TrackSessionViewModel = hiltViewModel(),
     playerVm: PlayerViewModel = hiltViewModel()
 ) {
-
     val session by musicVm.currentSession.collectAsStateWithLifecycle()
-
     val view = LocalView.current
 
     DisposableEffect(Unit) {
@@ -58,6 +56,7 @@ fun LyricsScreen(
     }
 
     val isPlaying by playerVm.isPlaying.collectAsState()
+    val durationMs by playerVm.duration.collectAsState()
 
     var currentTime by remember { mutableLongStateOf(playerVm.currentPosition) }
 
@@ -65,27 +64,67 @@ fun LyricsScreen(
         if (!isPlaying) return@LaunchedEffect
 
         while (isActive) {
-            currentTime = playerVm.currentPosition
-            delay(16.milliseconds)
+            withFrameNanos {
+                currentTime = playerVm.currentPosition
+            }
         }
     }
 
-    val currentSegment: LyricSegment? by remember(currentTime, session?.lyricsSegments) {
+    val segments = session?.lyricsSegments
+    val currentSegment: LyricSegment? by remember(segments) {
         derivedStateOf {
-            session?.lyricsSegments
-                ?.takeWhile { it.lineTimeMillis <= currentTime }
-                ?.lastOrNull()
+            if (segments.isNullOrEmpty()) return@derivedStateOf null
+            val t = currentTime
+            var lo = 0
+            var hi = segments.size - 1
+            var result: LyricSegment? = null
+            while (lo <= hi) {
+                val mid = (lo + hi) ushr 1
+                if (segments[mid].lineTimeMillis <= t) {
+                    result = segments[mid]
+                    lo = mid + 1
+                } else {
+                    hi = mid - 1
+                }
+            }
+            result
         }
+    }
+
+    val formattedTime by remember {
+        derivedStateOf { formatMillis(currentTime) }
+    }
+
+    val effectiveDurationMs = if (durationMs > 0L) {
+        durationMs
+    } else {
+        (session?.track?.durationSeconds ?: 0L) * 1000L
     }
 
     LyricsScreenContent(
         isPlaying = isPlaying,
-        formattedTime = String.format(Locale.ROOT, "%02d:%02d", currentTime / 60_000, (currentTime % 60_000) / 1_000),
+        formattedTime = formattedTime,
+        formattedDuration = formatMillis(effectiveDurationMs),
+        currentTimeProvider = { currentTime },
+        durationMs = effectiveDurationMs,
         onPlayPause = { playerVm.togglePlay() },
-        trackName = session!!.track!!.title,
-        artistName = session!!.track!!.artistName,
+        onSeekTo = { targetMs ->
+            playerVm.seekTo(targetMs)
+            currentTime = targetMs
+        },
+        onSeekBy = { deltaMs ->
+            playerVm.seekBy(deltaMs)
+            currentTime = (currentTime + deltaMs).coerceAtLeast(0L)
+        },
+        onBack = onBack,
+        trackName = session?.track?.title ?: "",
+        artistName = session?.track?.artistName ?: "",
         currentSegment = currentSegment,
-        currentTime = currentTime,
-        cover = session!!.track!!.cover
+        cover = session?.track?.cover
     )
+}
+
+private fun formatMillis(ms: Long): String {
+    val safeMs = ms.coerceAtLeast(0L)
+    return String.format(Locale.ROOT, "%02d:%02d", safeMs / 60_000, (safeMs % 60_000) / 1_000)
 }

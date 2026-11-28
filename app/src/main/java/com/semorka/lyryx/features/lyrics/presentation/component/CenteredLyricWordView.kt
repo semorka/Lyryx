@@ -1,163 +1,127 @@
 package com.semorka.lyryx.features.lyrics.presentation.component
 
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.Shadow
-import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.layer.drawLayer
-import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.semorka.lyryx.core.net.word_lyrics.LyricSegment
 import com.semorka.lyryx.core.theme.helveticaFontFamily
 
+private val LyricWordTextStyle = TextStyle(
+    fontFamily = helveticaFontFamily,
+    fontSize = 32.sp,
+    fontWeight = FontWeight.Bold,
+    color = Color.White
+)
+
 @Composable
 fun CenteredLyricWordView(
     segment: LyricSegment,
-    currentTime: Long,
+    currentTimeProvider: () -> Long,
     modifier: Modifier = Modifier
 ) {
-    val contentLayer = rememberGraphicsLayer()
-    var capturedBitmap by remember { mutableStateOf<ImageBitmap?>(null) }
-
-    LaunchedEffect(segment, currentTime) {
-        runCatching {
-            capturedBitmap = contentLayer.toImageBitmap()
-        }
-    }
-
-    Box(
+    Surface(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 24.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(Color.White)
-            .drawWithCache {
-                val cols = 20
-                val rows = 20
-                val w = size.width
-                val h = size.height
-
-                val vertCount = (cols + 1) * (rows + 1)
-                val verts = FloatArray(vertCount * 2)
-
-                var index = 0
-                for (i in 0..rows) {
-                    for (j in 0..cols) {
-                        val normX = (j.toFloat() / cols) - 0.5f
-                        val normY = (i.toFloat() / rows) - 0.5f
-                        val r2 = normX * normX + normY * normY
-                        val distortion = 1.0f + r2 * 0.42f
-
-                        verts[index * 2] = w * 0.5f + normX * w * distortion
-                        verts[index * 2 + 1] = h * 0.5f + normY * h * distortion
-                        index++
-                    }
-                }
-
-                onDrawWithContent {
-                    contentLayer.record {
-                        this@onDrawWithContent.drawContent()
-                    }
-
-                    val bmp = capturedBitmap
-                    if (bmp != null && bmp.width > 0 && bmp.height > 0) {
-                        runCatching {
-                            drawIntoCanvas { canvas ->
-                                canvas.nativeCanvas.drawBitmapMesh(
-                                    bmp.asAndroidBitmap(),
-                                    cols,
-                                    rows,
-                                    verts,
-                                    0,
-                                    null,
-                                    0,
-                                    null
-                                )
-                            }
-                        }.getOrElse {
-                            drawLayer(contentLayer)
-                        }
-                    } else {
-                        drawLayer(contentLayer)
-                    }
-                }
-            }
-            .padding(24.dp),
-        contentAlignment = Alignment.Center
+            .padding(horizontal = 4.dp),
+        shape = RoundedCornerShape(24.dp),
+        color = Color.White.copy(alpha = 0.12f)
     ) {
-        val baseFontSize = 30.sp
-
-        WrappingWordsLayout(
-            modifier = Modifier.fillMaxWidth(),
-            lineSpacing = 0.dp,
-            wordSpacing = 8.dp
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp, vertical = 28.dp),
+            contentAlignment = Alignment.Center
         ) {
-            segment.words.forEach { wordSegment ->
-                val isVisible = currentTime >= wordSegment.timeMillis
-
-                val scale by animateFloatAsState(
-                    targetValue = if (isVisible) 1f else 1.3f,
-                    animationSpec = spring(
-                        dampingRatio = Spring.DampingRatioMediumBouncy,
-                        stiffness = Spring.StiffnessLow
-                    ),
-                    label = "scale_animation"
-                )
-
-                Text(
-                    text = wordSegment.word,
-                    style = TextStyle(
-                        fontFamily = helveticaFontFamily,
-                        fontSize = baseFontSize,
-                        fontWeight = FontWeight.Medium,
-                        color = if (isVisible) Color.Black else Color.Transparent,
-                        shadow = Shadow(
-                            color = if (isVisible) Color.Black.copy(alpha = 0.2f) else Color.Transparent,
-                            offset = Offset.Zero,
-                            blurRadius = 4f
+            WrappingWordsLayout(
+                modifier = Modifier.fillMaxWidth(),
+                lineSpacing = 8.dp,
+                wordSpacing = 10.dp
+            ) {
+                segment.words.forEachIndexed { index, wordSegment ->
+                    key(wordSegment.timeMillis, index) {
+                        AnimatedWord(
+                            word = wordSegment.word,
+                            wordTimeMillis = wordSegment.timeMillis,
+                            nextTimeMillis = segment.words.getOrNull(index + 1)?.timeMillis
+                                ?: Long.MAX_VALUE,
+                            currentTimeProvider = currentTimeProvider
                         )
-                    ),
-                    modifier = Modifier.graphicsLayer {
-                        scaleX = scale
-                        scaleY = scale
                     }
-                )
+                }
             }
         }
     }
+}
+
+@Composable
+private fun AnimatedWord(
+    word: String,
+    wordTimeMillis: Long,
+    nextTimeMillis: Long,
+    currentTimeProvider: () -> Long,
+) {
+    val isSpoken by remember(wordTimeMillis) {
+        derivedStateOf { currentTimeProvider() >= wordTimeMillis }
+    }
+    val isActive by remember(wordTimeMillis, nextTimeMillis) {
+        derivedStateOf {
+            val t = currentTimeProvider()
+            t >= wordTimeMillis && t < nextTimeMillis
+        }
+    }
+
+    val scale by animateFloatAsState(
+        targetValue = if (isActive) 1.08f else 1f,
+        animationSpec = spring(
+            dampingRatio = 0.78f,
+            stiffness = Spring.StiffnessMediumLow
+        ),
+        label = "scale_animation"
+    )
+
+    val alpha by animateFloatAsState(
+        targetValue = when {
+            isActive -> 1f
+            isSpoken -> 0.92f
+            else -> 0.34f
+        },
+        animationSpec = tween(durationMillis = 160, easing = FastOutSlowInEasing),
+        label = "alpha_animation"
+    )
+
+    Text(
+        text = word,
+        style = LyricWordTextStyle,
+        modifier = Modifier.graphicsLayer {
+            scaleX = scale
+            scaleY = scale
+            this.alpha = alpha
+        }
+    )
 }
 
 @Composable

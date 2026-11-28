@@ -1,10 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">Lyryx</string>
+
     <string name="choose_audio">Choose audio file</string>
+    <string name="load_tagline">Word-by-word karaoke</string>
+    <string name="load_title">Shall we start?</string>
+    <string name="load_subtitle">Pick a song from your device to find its lyrics and sync them</string>
+    <string name="load_formats_support">Supports MP3, FLAC, WAV, M4A</string>
+
     <string name="name">Name</string>
     <string name="artist">Artist</string>
     <string name="search">Search</string>
-    <string name="song_founded_library">Founded in library. Loading</string>
+    <string name="search_track_title">Track search</string>
+    <string name="search_refine_hint">Refine the track title or the artist name</string>
+    <string name="search_tracks_deezer">Search tracks (Deezer)</string>
+    <string name="search_nothing">Nothing found</string>
+    <string name="song_searching">Searching songs</string>
+    <string name="song_founded_library">Found in library. Loading</string>
+    <string name="file_name">File name</string>
 
     <string-array name="enter_song">
         <item>Enter song name</item>
@@ -15,13 +28,49 @@
     </string-array>
 
     <plurals name="songs_found">
-        <item quantity="one">Found 1 song</item>
+        <item quantity="one">Found %d song</item>
         <item quantity="other">Found %d songs</item>
     </plurals>
-    <string name="song_loading_text">Loading text of song</string>
-    <string name="song_searching">Searching songs</string>
-    <string name="search_nothing">Nothing found</string>
-    <string name="file_name">File name</string>
-    <string name="search_tracks_deezer">Search tracks (Deezer)</string>
+
+    <string name="lyrics_chooser_title">Choose lyrics</string>
+    <string name="lyrics_searching">Searching lyrics…</string>
+    <string name="lyrics_not_found">No lyrics found</string>
+    <string name="lyrics_error_generic">Failed to load lyrics</string>
+    <string name="lyrics_badge_word_sync">Word sync</string>
+    <string name="lyrics_badge_synced">Timed</string>
+    <string name="lyrics_badge_plain">Plain</string>
+    <string name="lyrics_error_not_found_lrclib">No lyrics found in LRCLIB</string>
+    <string name="lyrics_error_search_lrclib">Could not find lyrics in LRCLIB</string>
+    <string name="lyrics_error_load_lrclib">Could not load lyrics from LRCLIB: %1$s</string>
+    <string name="error_network">Network error</string>
+
+    <string name="song_loading_text">Loading song lyrics</string>
+    <string name="stage_searching_words">Searching for word-synced lyrics…</string>
+    <string name="stage_searching_lrclib">Looking for word-level lyrics in LRCLIB…</string>
+    <string name="stage_searching_lrcmux">Looking for word-level lyrics in LRCMux…</string>
     <string name="lyrics_plain_warning">Word-by-Word Unavailable. This song lacks word timing. By-line mode is under development</string>
+
+    <string name="align_options_title">Alignment settings</string>
+    <string name="align_separate_vocals">Vocal separation</string>
+    <string name="align_separate_vocals_desc">More accurate sync, but slower processing</string>
+    <string name="align_parenthesized">Text in parentheses</string>
+    <string name="align_parenthesized_desc">Include backing vocals and phrases in parentheses</string>
+    <string name="align_start">Start alignment</string>
+    <string name="align_change_options">Change settings and retry</string>
+    <string name="align_status_uploading">Uploading audio…</string>
+    <string name="align_status_queued">Queued…</string>
+    <string name="align_status_separating">Separating vocals…</string>
+    <string name="align_status_aligning">Aligning lyrics…</string>
+    <string name="align_status_completed">Done!</string>
+    <string name="align_error_failed">Alignment failed</string>
+    <string name="align_error_generic">Could not run alignment</string>
+    <string name="align_error_read_audio">Could not read the audio file</string>
+
+    <string name="action_back">Back</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_play">Play</string>
+    <string name="action_pause">Pause</string>
+    <string name="seek_back_5">-5s</string>
+    <string name="seek_forward_5">+5s</string>
+    <string name="cd_album_cover">Album cover</string>
 </resources>

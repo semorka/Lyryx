@@ -8,4 +8,5 @@ data class Track(
     val plainLyrics: String,
     val cover: String,
     val syncedSegments: List<LineLyricsSegment> = emptyList(),
+    val durationSeconds: Long? = null,
 )
