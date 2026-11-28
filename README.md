@@ -24,4 +24,4 @@ Lyryx is an Android karaoke player that synchronizes lyrics word by word. Load a
 
 ## 🎥 Demonstration
 
-![Lyryx Demo](preview2.gif)
+![Lyryx Demo](preview.gif)
